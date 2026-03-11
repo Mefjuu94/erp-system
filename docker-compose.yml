@@ -5,7 +5,7 @@ services:
     container_name: erp-postgres
     environment:
       - POSTGRES_USER=admin
-      - POSTGRES_PASSWORD=tajnehaslo
+      - POSTGRES_PASSWORD=postgres
       - POSTGRES_DB=erp_db
     ports:
       - "5432:5432"     # Wypuszcza bazę "na zewnątrz" kontenera

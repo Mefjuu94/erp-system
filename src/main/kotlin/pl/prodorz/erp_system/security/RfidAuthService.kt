@@ -4,24 +4,37 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.stereotype.Service
-import pl.prodorz.erp_system.entity.UserRepository
 
 @Service
-class RfidAuthService(private val userRepository: UserRepository) {
+class RfidAuthService {
 
-    fun loginByCard(cardId: String): Boolean {
-        // Szukamy usera w bazie po numerze z czytnika
-        val user = userRepository.findByRfidTag(cardId) ?: return false
+    fun loginByCard(cardUid: String): Boolean {
+        // Logika dla DEVa (Bypass)
+        if (cardUid == "000") {
+            establishSession("Developer", "ROLE_ADMIN")
+            return true
+        }
 
-        // Tworzymy "bilet wstępu"
+        // TUTAJ docelowo będzie szukanie w bazie:
+        // val user = userRepository.findByRfidTag(cardUid) ?: return false
+        // establishSession(user.username, "ROLE_USER")
+
+        // Na razie, żebyś mógł testować inne karty:
+        if (cardUid.length == 10) {
+            establishSession("Worker-$cardUid", "ROLE_USER")
+            return true
+        }
+
+        return false
+    }
+
+    private fun establishSession(username: String, role: String) {
         val auth = UsernamePasswordAuthenticationToken(
-            user.username,
+            username,
             null,
-            user.roles.split(",").map { SimpleGrantedAuthority(it) }
+            listOf(SimpleGrantedAuthority(role))
         )
-
-        // Wkładamy bilet do sesji - od teraz jesteś zalogowany!
+        // To jest "magiczna" linia, która mówi Springowi: "Ten gość jest zalogowany!"
         SecurityContextHolder.getContext().authentication = auth
-        return true
     }
 }

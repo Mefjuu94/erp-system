@@ -23,7 +23,6 @@ class SecurityConfig : VaadinWebSecurity() {
 
         // To musi zostać, aby Vaadin wiedział, gdzie jest Twoja strona logowania
         setLoginView(http, LoginView::class.java)
-
         super.configure(http)
     }
 
